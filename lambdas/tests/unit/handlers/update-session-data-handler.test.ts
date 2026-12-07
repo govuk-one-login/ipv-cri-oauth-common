@@ -9,6 +9,7 @@ import errorMiddleware from "../../../src/middlewares/error/error-middleware";
 import initialiseConfigMiddleware from "../../../src/middlewares/config/initialise-config-middleware";
 import { logger } from "@govuk-one-login/cri-logger";
 import { injectLambdaContext } from "@aws-lambda-powertools/logger/middleware";
+import setGovUkSigningJourneyIdMiddleware from "../../../src/middlewares/session/set-gov-uk-signing-journey-id-middleware";
 
 vi.mock("@aws-sdk/lib-dynamodb");
 vi.mock("../../../src/common/config/config-service");
@@ -66,7 +67,8 @@ describe("UpdateSessionDataLambda", () => {
                     configService: configService.prototype,
                     config_keys: [CommonConfigKey.SESSION_TABLE_NAME],
                 }),
-            );
+            )
+            .use(setGovUkSigningJourneyIdMiddleware(logger));
     });
 
     it("should update session data with key-value pairs", async () => {
@@ -79,6 +81,17 @@ describe("UpdateSessionDataLambda", () => {
 
         expect(result.statusCode).toBe(200);
         expect(mockDynamoDbClient.prototype.send).toHaveBeenCalledTimes(2);
+    });
+
+    it("should log the journey id from the client-session-id header", async () => {
+        const mockEvent = {
+            headers: { "session-id": "test-session-id", "client-session-id": "test-journey-id" },
+            body: JSON.stringify({ property1: "abc" }),
+        } as unknown as APIGatewayProxyEvent;
+
+        await lambdaHandler(mockEvent, {} as Context);
+
+        expect(logger.appendKeys).toHaveBeenCalledWith({ govuk_signin_journey_id: "test-journey-id" });
     });
 
     it("should update session data with nested objects", async () => {
