@@ -1,6 +1,7 @@
 import { APIGatewayProxyEvent, APIGatewayProxyEventHeaders } from "aws-lambda";
 import {
     getClientIpAddress,
+    getClientSessionId,
     getEncodedDeviceInformation,
     getSessionId,
 } from "../../../../src/common/utils/request-utils";
@@ -98,6 +99,23 @@ describe("request-utils", () => {
                     },
                 } as unknown as APIGatewayProxyEvent),
             ).toThrow("Invalid request: Missing session-id header");
+        });
+    });
+
+    describe("getClientSessionId", () => {
+        test("returns the value of the client-session-id header", () => {
+            const result = getClientSessionId({
+                headers: {
+                    "client-session-id": "12345",
+                },
+            } as unknown as APIGatewayProxyEvent);
+            expect(result).toBe("12345");
+        });
+        test("returns undefined if the client-session-id header is not present", () => {
+            const result = getClientSessionId({
+                headers: {},
+            } as unknown as APIGatewayProxyEvent);
+            expect(result).toBeUndefined();
         });
     });
 

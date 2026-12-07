@@ -14,6 +14,7 @@ import initialiseConfigMiddleware from "../middlewares/config/initialise-config-
 import errorMiddleware from "../middlewares/error/error-middleware";
 import { CommonConfigKey } from "../types/config-keys";
 import { ConditionalCheckFailedException } from "@aws-sdk/client-dynamodb";
+import setGovUkSigningJourneyIdMiddleware from "../middlewares/session/set-gov-uk-signing-journey-id-middleware";
 
 const dynamoDbClient = createClient(AwsClientType.DYNAMO);
 const ssmClient = createClient(AwsClientType.SSM);
@@ -145,4 +146,5 @@ export const lambdaHandler = middy(handlerClass.handler.bind(handlerClass))
     .use(injectLambdaContext(logger, { clearState: true }))
     .use(
         initialiseConfigMiddleware({ configService: configService, config_keys: [CommonConfigKey.SESSION_TABLE_NAME] }),
-    );
+    )
+    .use(setGovUkSigningJourneyIdMiddleware(logger));

@@ -21,6 +21,7 @@ public class IpvCoreStubUtil {
     private static final String CRI_DEV =
             System.getenv().getOrDefault("CRI_DEV", "common-lambda-dev");
     private static final String API_GATEWAY_ID_PRIVATE = "API_GATEWAY_ID_PRIVATE";
+    private static final String TEST_CLIENT_SESSION_ID = "test-client-session-id";
 
     public static String getPrivateApiEndpoint() {
         String apiEndpoint = System.getenv(API_GATEWAY_ID_PRIVATE);
@@ -123,7 +124,7 @@ public class IpvCoreStubUtil {
                 new URIBuilder(getPrivateApiEndpoint())
                         .setPath(apiPath)
                         .build();
-        HttpRequest request = getHttpRequest(sessionId, url);
+        HttpRequest request = getHttpRequest(sessionId, url).build();
 
         return sendHttpRequest(request);
     }
@@ -135,16 +136,17 @@ public class IpvCoreStubUtil {
                         sessionId,
                         new URIBuilder(getPrivateApiEndpoint())
                                 .setPath("dev/create-auth-code")
-                                .build());
+                                .build())
+                        .setHeader("client-session-id", TEST_CLIENT_SESSION_ID)
+                        .build();
         return sendHttpRequest(request);
     }
 
-    private static HttpRequest getHttpRequest(String sessionId, URI url) {
+    private static HttpRequest.Builder getHttpRequest(String sessionId, URI url) {
         return HttpRequest.newBuilder(url)
                 .setHeader("Accept", "application/json")
                 .setHeader("session-id", sessionId)
-                .GET()
-                .build();
+                .GET();
     }
 
     public static HttpResponse<String> sendAccessTokenRequest(String authorizationCode)
@@ -190,6 +192,7 @@ public class IpvCoreStubUtil {
                 .setHeader("Accept", "application/json")
                 .setHeader("Content-Type", "application/json")
                 .setHeader("session-id", sessionId)
+                .setHeader("client-session-id", TEST_CLIENT_SESSION_ID)
                 .method("PATCH", HttpRequest.BodyPublishers.ofString(requestBody))
                 .build();
 
@@ -202,6 +205,7 @@ public class IpvCoreStubUtil {
                 .setHeader("Accept", "application/json")
                 .setHeader("Content-Type", "application/json")
                 .setHeader("session-id", sessionId)
+                .setHeader("client-session-id", TEST_CLIENT_SESSION_ID)
                 .GET()
                 .build();
 
@@ -214,6 +218,7 @@ public class IpvCoreStubUtil {
                 .setHeader("Accept", "application/json")
                 .setHeader("Content-Type", "application/json")
                 .setHeader("session-id", sessionId)
+                .setHeader("client-session-id", TEST_CLIENT_SESSION_ID)
                 .method("DELETE", HttpRequest.BodyPublishers.noBody())
                 .build();
         return sendHttpRequest(request);
