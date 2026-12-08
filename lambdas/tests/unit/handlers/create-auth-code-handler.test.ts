@@ -12,6 +12,7 @@ import { logger } from "@govuk-one-login/cri-logger";
 import { injectLambdaContext } from "@aws-lambda-powertools/logger/middleware";
 import { UnixSecondsTimestamp } from "@govuk-one-login/cri-types";
 import { SessionService } from "../../../src/services/session-service";
+import setGovUkSigningJourneyIdMiddleware from "../../../src/middlewares/session/set-gov-uk-signing-journey-id-middleware";
 
 vi.mock("@aws-sdk/lib-dynamodb");
 vi.mock("../../../src/common/config/config-service");
@@ -83,7 +84,18 @@ describe("CreateAuthCodeLambda", () => {
                     configService: configService.prototype,
                     config_keys: [CommonConfigKey.SESSION_TABLE_NAME],
                 }),
-            );
+            )
+            .use(setGovUkSigningJourneyIdMiddleware(logger));
+    });
+
+    it("should log the journey id from the client-session-id header", async () => {
+        const mockEvent = {
+            headers: { "session-id": "test-session-id", "client-session-id": "test-journey-id" },
+        } as unknown as APIGatewayProxyEvent;
+
+        await lambdaHandler(mockEvent, {} as Context);
+
+        expect(logger.appendKeys).toHaveBeenCalledWith({ govuk_signin_journey_id: "test-journey-id" });
     });
 
     it("should create an authorization code for the session", async () => {

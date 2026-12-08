@@ -10,6 +10,7 @@ import { APIGatewayProxyEvent, Context } from "aws-lambda";
 import { injectLambdaContext } from "@aws-lambda-powertools/logger/middleware";
 import { SessionService } from "../../../src/services/session-service";
 import { SessionNotFoundError } from "../../../src/common/utils/errors";
+import setGovUkSigningJourneyIdMiddleware from "../../../src/middlewares/session/set-gov-uk-signing-journey-id-middleware";
 
 vi.mock("@aws-sdk/lib-dynamodb");
 vi.mock("../../../src/services/session-service");
@@ -69,7 +70,8 @@ describe("DeleteSessionLambda", () => {
                     config_keys: [CommonConfigKey.SESSION_TABLE_NAME, CommonConfigKey.SESSION_TTL],
                 }),
             )
-            .use(injectLambdaContext(logger, { resetKeys: true }));
+            .use(injectLambdaContext(logger, { resetKeys: true }))
+            .use(setGovUkSigningJourneyIdMiddleware(logger));
     });
 
     it("should delete the given session from the table and return a 200 response", async () => {
@@ -83,6 +85,16 @@ describe("DeleteSessionLambda", () => {
 
         expect(sessionService.prototype.deleteSession).toHaveBeenCalledTimes(1);
         expect(sessionService.prototype.deleteSession).toHaveBeenCalledWith(TEST_SESSION_ID);
+    });
+
+    it("should log the journey id from the client-session-id header", async () => {
+        const mockEvent = {
+            headers: { "session-id": TEST_SESSION_ID, "client-session-id": "test-journey-id" },
+        } as unknown as APIGatewayProxyEvent;
+
+        await lambdaHandler(mockEvent, {} as Context);
+
+        expect(logger.appendKeys).toHaveBeenCalledWith({ govuk_signin_journey_id: "test-journey-id" });
     });
 
     it("should return a 400 when the session-id header is missing", async () => {

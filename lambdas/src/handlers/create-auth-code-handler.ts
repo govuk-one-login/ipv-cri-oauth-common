@@ -16,6 +16,7 @@ import initialiseConfigMiddleware from "../middlewares/config/initialise-config-
 import errorMiddleware from "../middlewares/error/error-middleware";
 import { CommonConfigKey } from "../types/config-keys";
 import { SessionService } from "../services/session-service";
+import setGovUkSigningJourneyIdMiddleware from "../middlewares/session/set-gov-uk-signing-journey-id-middleware";
 
 const dynamoDbClient = createClient(AwsClientType.DYNAMO);
 const ssmClient = createClient(AwsClientType.SSM);
@@ -94,4 +95,5 @@ export const lambdaHandler = middy(handlerClass.handler.bind(handlerClass))
             configService: configService,
             config_keys: [CommonConfigKey.SESSION_TABLE_NAME],
         }),
-    );
+    )
+    .use(setGovUkSigningJourneyIdMiddleware(logger));

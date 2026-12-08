@@ -11,6 +11,7 @@ import { RetrieveSessionLambda } from "../../../src/handlers/retrieve-session-ha
 import initialiseConfigMiddleware from "../../../src/middlewares/config/initialise-config-middleware";
 import errorMiddleware from "../../../src/middlewares/error/error-middleware";
 import getSessionByIdMiddleware from "../../../src/middlewares/session/get-session-by-id-middleware";
+import setGovUkSigningJourneyIdMiddleware from "../../../src/middlewares/session/set-gov-uk-signing-journey-id-middleware";
 import { SessionService } from "../../../src/services/session-service";
 import { CommonConfigKey } from "../../../src/types/config-keys";
 import { OAuthSessionItem } from "../../../src/types/oauth-session-item";
@@ -75,6 +76,7 @@ describe("RetrieveSessionLambda", () => {
                 }),
             )
             .use(getSessionByIdMiddleware({ sessionService }))
+            .use(setGovUkSigningJourneyIdMiddleware(logger))
             .use(injectLambdaContext(logger, { clearState: true }));
     });
 
@@ -120,6 +122,21 @@ describe("RetrieveSessionLambda", () => {
                 field2: "field2 contents",
             },
         });
+    });
+
+    it("should log the journey id from the session item's clientSessionId", async () => {
+        const sessionItem = createMockSessionItemData();
+        vi.spyOn(mockDynamoDbClient.prototype, "send").mockImplementationOnce(async () => ({
+            Item: sessionItem,
+        }));
+
+        const mockEvent = {
+            headers: { "session-id": TEST_SESSION_ID },
+        } as unknown as APIGatewayProxyEvent;
+
+        await lambdaHandler(mockEvent, {} as Context);
+
+        expect(logger.appendKeys).toHaveBeenCalledWith({ govuk_signin_journey_id: "test-client-session-id" });
     });
 
     it("should not include sensitive or non-allowlisted fields in the response", async () => {

@@ -12,6 +12,7 @@ import { CommonConfigKey } from "../types/config-keys";
 import { injectLambdaContext } from "@aws-lambda-powertools/logger/middleware";
 import { SessionService } from "../services/session-service";
 import { getSessionId } from "../common/utils/request-utils";
+import setGovUkSigningJourneyIdMiddleware from "../middlewares/session/set-gov-uk-signing-journey-id-middleware";
 
 const dynamoDbClient = createClient(AwsClientType.DYNAMO);
 const configService = new ConfigService(new SSMProvider({ awsSdkV3Client: createClient(AwsClientType.SSM) }));
@@ -51,4 +52,5 @@ export const lambdaHandler = middy(handlerClass.handler.bind(handlerClass))
             ],
         }),
     )
-    .use(injectLambdaContext(logger, { resetKeys: true }));
+    .use(injectLambdaContext(logger, { resetKeys: true }))
+    .use(setGovUkSigningJourneyIdMiddleware(logger));
