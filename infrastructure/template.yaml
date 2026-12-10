@@ -9,7 +9,7 @@ Metadata:
     SpdxLicenseId: MIT
     LicenseUrl: ../LICENSE
     HomePageUrl: https://github.com/govuk-one-login/ipv-cri-oauth-common
-    SemanticVersion: 1.6.1
+    SemanticVersion: 2.0.0
     SourceCodeUrl: https://github.com/govuk-one-login/ipv-cri-oauth-common
 
 Parameters:
@@ -58,11 +58,6 @@ Parameters:
     AllowedValues:
       - "true"
       - "false"
-
-  CSLSDestinationArn:
-    Type: String
-    Description: ARN of the CSLSEGRESS destination
-    Default: "none"
 
   CriIdentifier:
     Type: String
@@ -247,8 +242,6 @@ Conditions:
     - !Equals [!Ref LambdaProvisionedConcurrentExecutions, 0]
   IsDevPlatformDeploy:
     !Equals [!Ref LambdaVpcConfiguration, "di-devplatform-deploy"]
-  IsCSLSEnabled: !Not
-    - !Equals [!Ref CSLSDestinationArn, "none"]
   IsCanaryDeployment: !Not
     - !Equals [!Ref LambdaDeploymentPreference, "AllAtOnce"]
   IsCustomerManagedKeyEnabled: !Equals [!Ref DbCustomerManagedKey, "true"]
@@ -440,14 +433,6 @@ Resources:
       LogGroupName: !Sub "/aws/lambda/${SessionFn}"
       RetentionInDays: !Ref LogRetention
 
-  SessionFnLogGroupSubscriptionFilterCSLS:
-    Type: AWS::Logs::SubscriptionFilter
-    Condition: IsCSLSEnabled
-    Properties:
-      DestinationArn: !Ref CSLSDestinationArn
-      FilterPattern: ""
-      LogGroupName: !Ref SessionFnLogGroup
-
   SessionFnPermission:
     Type: AWS::Lambda::Permission
     Properties:
@@ -617,14 +602,6 @@ Resources:
     Properties:
       LogGroupName: !Sub "/aws/lambda/${AuthorizationFn}"
       RetentionInDays: !Ref LogRetention
-
-  AuthorizationFnLogGroupSubscriptionFilterCSLS:
-    Type: AWS::Logs::SubscriptionFilter
-    Condition: IsCSLSEnabled
-    Properties:
-      DestinationArn: !Ref CSLSDestinationArn
-      FilterPattern: ""
-      LogGroupName: !Ref AuthorizationFnLogGroup
 
   AuthorizationFnPermission:
     Type: AWS::Lambda::Permission
@@ -800,14 +777,6 @@ Resources:
       LogGroupName: !Sub "/aws/lambda/${AccessTokenFn}"
       RetentionInDays: !Ref LogRetention
 
-  AccessTokenFnLogGroupSubscriptionFilterCSLS:
-    Type: AWS::Logs::SubscriptionFilter
-    Condition: IsCSLSEnabled
-    Properties:
-      DestinationArn: !Ref CSLSDestinationArn
-      FilterPattern: ""
-      LogGroupName: !Ref AccessTokenFnLogGroup
-
   AccessTokenPermission:
     Type: AWS::Lambda::Permission
     Properties:
@@ -981,14 +950,6 @@ Resources:
     Properties:
       LogGroupName: !Sub "/aws/lambda/${CreateAuthCodeFn}"
       RetentionInDays: !Ref LogRetention
-
-  CreateAuthCodeFnLogGroupSubscriptionFilterCSLS:
-    Type: AWS::Logs::SubscriptionFilter
-    Condition: IsCSLSEnabled
-    Properties:
-      DestinationArn: !Ref CSLSDestinationArn
-      FilterPattern: ""
-      LogGroupName: !Ref CreateAuthCodeFnLogGroup
 
   CreateAuthCodeFnPermission:
     Type: AWS::Lambda::Permission
@@ -1172,14 +1133,6 @@ Resources:
       LogGroupName: !Sub "/aws/lambda/${UpdateSessionDataFn}"
       RetentionInDays: !Ref LogRetention
 
-  UpdateSessionDataFnLogGroupSubscriptionFilterCSLS:
-    Type: AWS::Logs::SubscriptionFilter
-    Condition: IsCSLSEnabled
-    Properties:
-      DestinationArn: !Ref CSLSDestinationArn
-      FilterPattern: ""
-      LogGroupName: !Ref UpdateSessionDataFnLogGroup
-
   UpdateSessionDataFnPermission:
     Type: AWS::Lambda::Permission
     Properties:
@@ -1345,14 +1298,6 @@ Resources:
     Properties:
       LogGroupName: !Sub "/aws/lambda/${RetrieveSessionFn}"
       RetentionInDays: !Ref LogRetention
-
-  RetrieveSessionFnLogGroupSubscriptionFilterCSLS:
-    Type: AWS::Logs::SubscriptionFilter
-    Condition: IsCSLSEnabled
-    Properties:
-      DestinationArn: !Ref CSLSDestinationArn
-      FilterPattern: ""
-      LogGroupName: !Ref RetrieveSessionFnLogGroup
 
   RetrieveSessionFnPermission:
     Type: AWS::Lambda::Permission
@@ -1543,14 +1488,6 @@ Resources:
     Properties:
       LogGroupName: !Sub "/aws/lambda/${DeleteSessionFn}"
       RetentionInDays: !Ref LogRetention
-
-  DeleteSessionFnLogGroupSubscriptionFilterCSLS:
-    Type: AWS::Logs::SubscriptionFilter
-    Condition: IsCSLSEnabled
-    Properties:
-      DestinationArn: !Ref CSLSDestinationArn
-      FilterPattern: ""
-      LogGroupName: !Ref DeleteSessionFnLogGroup
 
   DeleteSessionFnPermission:
     Type: AWS::Lambda::Permission
