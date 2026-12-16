@@ -38,4 +38,8 @@ export const getSessionId = (event: APIGatewayProxyEvent) => {
     return sessionIdHeader;
 };
 
+export const getClientSessionId = (event: APIGatewayProxyEvent) => {
+    return getHeaderValue(event, "client-session-id");
+};
+
 export const generateAuthCode = (): string => base64url.encode(randomBytes(32));

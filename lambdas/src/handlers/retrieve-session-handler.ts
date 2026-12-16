@@ -13,6 +13,7 @@ import { SessionService } from "../services/session-service";
 import { SSMProvider } from "@aws-lambda-powertools/parameters/ssm";
 import { AwsClientType, createClient } from "../common/aws-client-factory";
 import { OAuthSessionItem } from "../types/oauth-session-item";
+import setGovUkSigningJourneyIdMiddleware from "../middlewares/session/set-gov-uk-signing-journey-id-middleware";
 
 const dynamoDbClient = createClient(AwsClientType.DYNAMO);
 const SESSION_RETRIEVED_METRIC = "session_retrieved";
@@ -74,4 +75,5 @@ export const lambdaHandler = middy(handlerClass.handler.bind(handlerClass))
         }),
     )
     .use(getSessionByIdMiddleware({ sessionService: handlerClass.getSessionService() }))
+    .use(setGovUkSigningJourneyIdMiddleware(logger))
     .use(injectLambdaContext(logger, { clearState: true }));
